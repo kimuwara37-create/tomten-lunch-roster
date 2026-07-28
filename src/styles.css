@@ -1,0 +1,287 @@
+:root {
+  font-family:
+    "Yu Gothic", "Hiragino Kaku Gothic ProN", "Meiryo", system-ui, sans-serif;
+  color: #3b2a20;
+  background: #fffaf5;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at 12% 5%, rgba(251, 191, 36, 0.14), transparent 28%),
+    #fffaf5;
+}
+
+button {
+  font: inherit;
+}
+
+.app-shell {
+  min-height: 100vh;
+}
+
+.hero {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  padding: 42px 24px 38px;
+  color: white;
+  background:
+    linear-gradient(120deg, rgba(234, 88, 12, 0.98), rgba(249, 115, 22, 0.92)),
+    #f97316;
+  box-shadow: 0 5px 24px rgba(154, 52, 18, 0.16);
+}
+
+.hero-mark {
+  display: grid;
+  width: 58px;
+  height: 58px;
+  place-items: center;
+  flex: 0 0 auto;
+  border: 1px solid rgba(255, 255, 255, 0.42);
+  border-radius: 17px;
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.eyebrow {
+  margin: 0 0 4px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  opacity: 0.9;
+}
+
+h1 {
+  margin: 0;
+  font-size: clamp(25px, 4vw, 36px);
+  line-height: 1.25;
+  letter-spacing: 0.02em;
+}
+
+.hero-copy {
+  margin: 9px 0 0;
+  font-size: 15px;
+  line-height: 1.7;
+  opacity: 0.94;
+}
+
+main {
+  width: min(720px, calc(100% - 32px));
+  margin: 34px auto 24px;
+}
+
+.panel {
+  padding: 26px;
+  margin-bottom: 20px;
+  border: 1px solid #f1dfd0;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 12px 34px rgba(120, 66, 35, 0.08);
+}
+
+.step-heading {
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+  margin-bottom: 20px;
+}
+
+.step-heading > span {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  color: white;
+  background: #f97316;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+h2 {
+  margin: 1px 0 5px;
+  font-size: 19px;
+  line-height: 1.35;
+}
+
+.step-heading p {
+  margin: 0;
+  color: #755d4e;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.drop-zone {
+  display: flex;
+  width: 100%;
+  min-height: 170px;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 9px;
+  padding: 24px;
+  border: 2px dashed #e8b991;
+  border-radius: 14px;
+  color: #b45309;
+  background: #fffaf5;
+  cursor: pointer;
+  transition:
+    border-color 0.18s ease,
+    background 0.18s ease,
+    transform 0.18s ease;
+}
+
+.drop-zone:hover,
+.drop-zone.is-dragging {
+  border-color: #f97316;
+  background: #fff3e7;
+  transform: translateY(-1px);
+}
+
+.drop-zone.has-file {
+  border-style: solid;
+  border-color: #86c6a3;
+  color: #197044;
+  background: #f1fbf5;
+}
+
+.drop-zone strong {
+  max-width: 100%;
+  font-size: 16px;
+  overflow-wrap: anywhere;
+}
+
+.drop-zone span {
+  color: #80685a;
+  font-size: 13px;
+}
+
+.file-input {
+  display: none;
+}
+
+.generate-button {
+  display: flex;
+  width: 100%;
+  min-height: 54px;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  border: 0;
+  border-radius: 12px;
+  color: white;
+  background: linear-gradient(135deg, #f97316, #ea580c);
+  box-shadow: 0 8px 18px rgba(234, 88, 12, 0.22);
+  cursor: pointer;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.generate-button:hover:not(:disabled) {
+  filter: brightness(1.04);
+}
+
+.generate-button:disabled {
+  color: #a4968c;
+  background: #e8e1dc;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.status {
+  margin: 16px 0 0;
+  padding: 12px 14px;
+  border-radius: 9px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.status.success {
+  color: #166534;
+  background: #ecfdf3;
+}
+
+.status.error {
+  color: #9f1239;
+  background: #fff1f2;
+}
+
+.privacy-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 16px 18px;
+  border: 1px solid #eadfd7;
+  border-radius: 12px;
+  color: #6c5b50;
+  background: rgba(255, 255, 255, 0.7);
+}
+
+.privacy-note svg {
+  flex: 0 0 auto;
+  color: #197044;
+}
+
+.privacy-note p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+footer {
+  padding: 16px 20px 28px;
+  color: #9a8171;
+  text-align: center;
+  font-size: 12px;
+}
+
+.spin {
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 560px) {
+  .hero {
+    align-items: flex-start;
+    padding: 30px 20px 28px;
+  }
+
+  .hero-mark {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+  }
+
+  .hero-copy {
+    font-size: 13px;
+  }
+
+  main {
+    width: min(100% - 20px, 720px);
+    margin-top: 20px;
+  }
+
+  .panel {
+    padding: 20px 17px;
+    border-radius: 15px;
+  }
+
+  .drop-zone {
+    min-height: 150px;
+  }
+}
