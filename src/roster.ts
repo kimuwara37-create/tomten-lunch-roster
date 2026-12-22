@@ -32,21 +32,17 @@ const displayText = (value: unknown) => {
   return String(value ?? "").trim();
 };
 
-export function inferTargetDate(fileName: string, now = new Date()): Date {
-  const match = fileName.match(/(20\d{2})(\d{2})(\d{2})/);
-  if (!match) {
-    const fallback = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    fallback.setDate(fallback.getDate() - 1);
-    return fallback;
-  }
-
-  const date = new Date(
-    Number(match[1]),
-    Number(match[2]) - 1,
-    Number(match[3]),
-  );
-  date.setDate(date.getDate() - 1);
+export function inferTargetDate(now = new Date()): Date {
+  const tokyo = new Date(now.getTime() + 9 * 3600000);
+  const date = new Date(tokyo.getUTCFullYear(), tokyo.getUTCMonth(), tokyo.getUTCDate());
+  if (tokyo.getUTCHours() >= 16) date.setDate(date.getDate() + 1);
+  while (date.getDay() === 6 || date.getDay() === 0) date.setDate(date.getDate() + 1);
   return date;
+}
+
+export function dateInputValue(date: Date) {
+  return [date.getFullYear(), String(date.getMonth()+1).padStart(2,"0"),
+    String(date.getDate()).padStart(2,"0")].join("-");
 }
 
 export function formatRosterDate(date: Date) {
@@ -76,7 +72,7 @@ function findHeaderIndexes(row: ExcelJS.Row) {
 
 export async function parseRoster(
   input: ArrayBuffer,
-  fileName: string,
+  targetDate = inferTargetDate(),
 ): Promise<ParsedRoster> {
   const workbook = new ExcelJS.Workbook();
   await workbook.xlsx.load(input);
@@ -113,7 +109,7 @@ export async function parseRoster(
   return {
     entries,
     sourceRows: Math.max(0, sheet.rowCount - 1),
-    targetDate: inferTargetDate(fileName),
+    targetDate,
   };
 }
 
@@ -217,9 +213,9 @@ function addRosterSheet(
 
 export async function buildRosterWorkbook(
   input: ArrayBuffer,
-  fileName: string,
+  targetDate = inferTargetDate(),
 ) {
-  const parsed = await parseRoster(input, fileName);
+  const parsed = await parseRoster(input, targetDate);
   const output = new ExcelJS.Workbook();
   output.creator = "認定向山こども園";
   output.created = new Date();
