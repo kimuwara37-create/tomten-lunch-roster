@@ -285,3 +285,22 @@ footer {
     min-height: 150px;
   }
 }
+
+.service-date {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+.service-date label { font-weight: 700; }
+.service-date input, .service-date button {
+  font: inherit;
+  color: inherit;
+  background: #fffaf5;
+  border: 1px solid #bb9275;
+  border-radius: 8px;
+  padding: 8px;
+  cursor: pointer;
+}
+.service-date small { width: 100%; line-height: 1.6; }
