@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   CheckCircle2,
   Download,
@@ -7,7 +7,7 @@ import {
   ShieldCheck,
   UploadCloud,
 } from "lucide-react";
-import { buildRosterWorkbook } from "./roster";
+import { buildRosterWorkbook, inferTargetDate, dateInputValue, formatRosterDate } from "./roster";
 
 function downloadBlob(blob: Blob, fileName: string) {
   const url = URL.createObjectURL(blob);
@@ -28,6 +28,22 @@ export default function App() {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
 
+  const [autoDate, setAutoDate] = useState(() => dateInputValue(inferTargetDate()));
+  const [manual, setManual] = useState<string | null>(null);
+  const value = manual ?? autoDate;
+  const date = new Date(value + "T00:00:00");
+  const valid = /^20\d{2}-\d{2}-\d{2}$/.test(value) && dateInputValue(date) === value;
+
+  useEffect(() => {
+    const refresh = () => setAutoDate(dateInputValue(inferTargetDate()));
+    const timer = window.setInterval(refresh, 10000);
+    window.addEventListener("focus", refresh);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener("focus", refresh);
+    };
+  }, []);
+
   const chooseFile = useCallback((selected?: File) => {
     if (!selected) return;
     if (!selected.name.toLowerCase().endsWith(".xlsx")) {
@@ -42,12 +58,19 @@ export default function App() {
   }, []);
 
   const generate = async () => {
-    if (!file || processing) return;
+    if (!file || processing || !valid) return;
+    const current = dateInputValue(inferTargetDate());
+    if (manual === null && current !== autoDate) {
+      setAutoDate(current);
+      setMessage("");
+      setError("給食提供日が切り替わりました。日付を確認してもう一度押してください。");
+      return;
+    }
     setProcessing(true);
     setMessage("");
     setError("");
     try {
-      const result = await buildRosterWorkbook(await file.arrayBuffer(), file.name);
+      const result = await buildRosterWorkbook(await file.arrayBuffer(), date);
       const buffer = await result.workbook.xlsx.writeBuffer();
       downloadBlob(
         new Blob([buffer], {
@@ -56,7 +79,7 @@ export default function App() {
         result.outputFileName,
       );
       setMessage(
-        `${result.parsed.entries.length}名分の名簿を作成しました。ダウンロードをご確認ください。`,
+        `${formatRosterDate(date)}の${result.parsed.entries.length}名分の名簿を作成しました。ダウンロードをご確認ください。`,
       );
     } catch (cause) {
       setError(
@@ -145,10 +168,21 @@ export default function App() {
             </div>
           </div>
 
+          <div className="service-date">
+            <label htmlFor="service-date">給食提供日</label>
+            <input id="service-date" type="date" min="2000-01-01" max="2099-12-31"
+              value={value} disabled={processing}
+              onChange={e => { setManual(e.target.value); setMessage(""); setError(""); }} />
+            <strong>{valid ? formatRosterDate(date) : "日付を選択してください"}</strong>
+            {manual !== null && <button type="button" disabled={processing}
+              onClick={() => { setAutoDate(dateInputValue(inferTargetDate())); setManual(null); setMessage(""); setError(""); }}>
+              自動に戻す</button>}
+            <small>日本時間の16時から翌日分に切り替わります。土日は飛ばします。祝日や休園日は日付を変更してください。</small>
+          </div>
           <button
             className="generate-button"
             type="button"
-            disabled={!file || processing}
+            disabled={!file || processing || !valid}
             onClick={generate}
           >
             {processing ? (
